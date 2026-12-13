@@ -1,0 +1,14 @@
+{
+  "name": "html-to-video-skill",
+  "version": "0.1.0",
+  "description": "Render an HTML animation to a frame-exact MP4. A Claude Code skill plus a tiny CLI.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "html-to-video": "capture.mjs" },
+  "scripts": {
+    "test": "node --test test/",
+    "bench": "node analysis/bench.mjs"
+  },
+  "dependencies": { "playwright": "^1.50.0" },
+  "engines": { "node": ">=18" }
+}

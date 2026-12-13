@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<script src="data.js"></script>
+<style>
+body{padding:30px;display:grid;grid-template-columns:800px 800px;gap:30px;width:1700px}
+.fig{width:800px;height:380px;padding:30px 34px;position:relative}
+h3{font:700 24px/1.2 Inter;letter-spacing:-.02em;margin:10px 0 4px}
+.lead{font:400 15px/1.4 Inter;color:var(--text-secondary);margin-bottom:22px}
+.r{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:14px;margin:0 0 13px}
+.r .n{font:500 14px 'JetBrains Mono';color:var(--text-secondary)}
+.b{display:flex;align-items:center;gap:10px;margin:3px 0;font:600 14px 'JetBrains Mono'}
+.b i{display:block;height:15px;border-radius:3px}
+.legend{position:absolute;left:34px;bottom:22px;display:flex;gap:20px;font:500 13px 'JetBrains Mono';color:var(--text-secondary)}
+.legend s{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
+.g{background:var(--haiku)} .o{background:var(--sonnet)} .u{background:var(--opus)}
+</style></head><body>
+<div class="card fig" id="f1"><div class="eyebrow">FIG. 1 · RENDER TIME</div><h3>Seconds to render 1 s of video</h3><div class="lead">1920x1080, 30 fps. Includes browser start and encoding.</div><div id="a1"></div></div>
+<div class="card fig" id="f2"><div class="eyebrow">FIG. 2 · FRAME COUNT</div><h3>Frames out vs. frames wanted</h3><div class="lead">Wanted = fps × seconds. The recording follows the wall clock at a fixed 25 fps.</div><div id="a2"></div>
+<div class="legend"><span><s class="g"></s>capture.mjs</span><span><s class="o"></s>screen recording</span></div></div>
+<div class="card fig" id="f3"><div class="eyebrow">FIG. 3 · DUPLICATED FRAMES</div><h3>Exact duplicate frames on a 30 fps timeline</h3><div class="lead">The recording is resampled to 30 fps (ffmpeg fps=30). capture.mjs needs no resampling.</div><div id="a3"></div>
+<div class="legend"><span><s class="g"></s>capture.mjs (real holds only)</span><span><s class="o"></s>screen recording</span></div></div>
+<div class="card fig" id="f4"><div class="eyebrow">FIG. 4 · SAME PAGE, RENDERED TWICE</div><h3>Are the two videos frame-for-frame identical?</h3><div class="lead">Frame md5 of both runs, all 3 examples. Last row: the 4 s kinetic-title with every CPU core busy.</div><div id="a4"></div></div>
+<script>
+const E = R.examples, names = Object.keys(E), L = R.under_full_cpu_load;
+const bar = (w, cls, txt) => `<div class="b"><i class="${cls}" style="width:${w}px"></i><span style="color:var(--text-primary)">${txt}</span></div>`;
+const row = (n, inner) => `<div class="r"><div class="n">${n}</div><div>${inner}</div></div>`;
+// fig1
+const max1 = 3.2, S = 380;
+document.getElementById('a1').innerHTML = names.map((n) => row(n, bar(E[n].render.wall_s_per_video_s / max1 * S, 'g', E[n].render.wall_s_per_video_s.toFixed(2) + ' s'))).join('')
+  + row('kinetic-title<br><span style="color:var(--text-tertiary)">all 32 cores busy</span>', bar(L.render.wall_s_per_video_s / max1 * S, 'u', L.render.wall_s_per_video_s.toFixed(2) + ' s'));
+// fig2
+const max2 = 160, S2 = 360;
+document.getElementById('a2').innerHTML = names.map((n) => row(`${n}<br><span style="color:var(--text-tertiary)">wanted ${E[n].expected_frames}, rec ${E[n].naive_recording.duration_s.toFixed(1)} s</span>`,
+  bar(E[n].render.frames / max2 * S2, 'g', E[n].render.frames) + bar(E[n].naive_recording.frames / max2 * S2, 'o', E[n].naive_recording.frames))).join('');
+// fig3
+const max3 = 30, S3 = 360;
+document.getElementById('a3').innerHTML = names.map((n) => row(n,
+  bar(Math.max(E[n].render.duplicate_frames_total, 0.15) / max3 * S3, 'g', E[n].render.duplicate_frames_total) + bar(E[n].naive_recording.duplicate_frames_when_resampled_to_30fps / max3 * S3, 'o', E[n].naive_recording.duplicate_frames_when_resampled_to_30fps))).join('');
+// fig4
+const dots = (ok, n) => '<span style="display:inline-flex;gap:10px;align-items:center">' + Array.from({ length: n }, (_, i) => `<span style="width:34px;height:34px;border-radius:8px;background:${i < ok ? 'var(--haiku)' : 'var(--sonnet)'};display:inline-flex;align-items:center;justify-content:center;font:700 18px 'JetBrains Mono';color:#0b0c0e">${i < ok ? '=' : '≠'}</span>`).join('') + '</span>';
+const same = (k) => names.filter((n) => E[n][k].identical_on_rerun).length;
+document.getElementById('a4').innerHTML = row('capture.mjs', dots(same('render'), 3) + `<span class="mono" style="margin-left:14px;font-size:15px">${same('render')} of 3 identical</span>`)
+  + row('screen recording', dots(same('naive_recording'), 3) + `<span class="mono" style="margin-left:14px;font-size:15px">${same('naive_recording')} of 3 identical</span>`)
+  + row('capture.mjs<br><span style="color:var(--text-tertiary)">under full load</span>', dots(L.render.identical_on_rerun ? 1 : 0, 1) + `<span class="mono" style="margin-left:14px;font-size:15px">${L.render.frames} of ${L.expected_frames} frames, ${L.render.identical_on_rerun ? 'identical' : 'different'}</span>`);
+</script></body></html>

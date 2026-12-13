@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>animated bar chart</title>
+<style>
+  html,body{margin:0;background:#f6f4ee}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#f6f4ee;color:#1b2430;
+    font-family:"Segoe UI",system-ui,Helvetica,Arial,sans-serif}
+  h1{position:absolute;left:140px;top:90px;margin:0;font-size:72px;font-weight:800;letter-spacing:-1px}
+  h2{position:absolute;left:140px;top:185px;margin:0;font-size:34px;font-weight:400;color:#6b7686}
+  .grid{position:absolute;left:140px;right:140px;height:2px;background:#dcd8cc}
+  .gl{position:absolute;left:140px;font-size:26px;color:#8a93a1;transform:translateY(-34px)}
+  .bar{position:absolute;bottom:170px;width:200px;border-radius:12px 12px 0 0}
+  .val{position:absolute;width:200px;text-align:center;font-size:54px;font-weight:800}
+  .lab{position:absolute;bottom:105px;width:200px;text-align:center;font-size:34px;color:#4a5565}
+</style></head><body>
+<div id="stage"><h1>Videos rendered per week</h1><h2>Sample data, invented for this demo</h2></div>
+<script>
+window.META = { w: 1920, h: 1080, fps: 30, dur: 5 };
+
+const data = [['Mon', 12, '#3b82f6'], ['Tue', 19, '#3b82f6'], ['Wed', 8, '#3b82f6'], ['Thu', 27, '#f97316'], ['Fri', 16, '#3b82f6'], ['Sat', 22, '#3b82f6']];
+const BASE = 170, TOP = 330, MAXV = 30, stage = document.getElementById('stage');
+const plotH = 1080 - BASE - TOP, x0 = 230, gap = 270;
+for (let g = 0; g <= 3; g++) {                                 // grid lines at 0, 10, 20, 30
+  const y = 1080 - BASE - plotH * (g * 10) / MAXV;
+  stage.insertAdjacentHTML('beforeend', `<div class="grid" style="top:${y}px"></div><div class="gl" style="top:${y}px">${g * 10}</div>`);
+}
+const bars = data.map(([lab, v, col], i) => {
+  const x = x0 + i * gap;
+  stage.insertAdjacentHTML('beforeend', `<div class="bar" id="b${i}" style="left:${x}px;background:${col}"></div>
+    <div class="val" id="v${i}" style="left:${x}px"></div><div class="lab" style="left:${x}px">${lab}</div>`);
+  return { v, bar: document.getElementById('b' + i), val: document.getElementById('v' + i) };
+});
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+
+window.seek = (t) => {
+  bars.forEach((b, i) => {
+    const p = outCubic(clamp((t - 0.4 - i * 0.25) / 1.4));       // staggered growth
+    const h = plotH * (b.v / MAXV) * p;
+    b.bar.style.height = h + 'px';
+    b.val.textContent = Math.round(b.v * p);                      // number counts up with the bar
+    b.val.style.bottom = (BASE + h + 12) + 'px';
+    b.val.style.opacity = clamp(p * 4);
+  });
+};
+seek(0);
+
+if (new URLSearchParams(location.search).has('live')) {
+  const t0 = performance.now();
+  (function loop() { const t = (performance.now() - t0) / 1000; seek(Math.min(t, META.dur)); if (t < META.dur) requestAnimationFrame(loop); })();
+}
+</script></body></html>
