@@ -33,6 +33,12 @@
 
 <p align="center"><img src="assets/flow.gif" alt="For every frame: seek(t), screenshot, pipe to ffmpeg" width="88%"></p>
 
+## Before → After
+
+<p align="center"><img src="assets/before-after.png" alt="Before and after" width="100%"></p>
+
+The same bar-chart page, left as a real-time screen recording and right as a `capture.mjs` render, frames taken at the same four times. The recording has a different frame count and length than the page's fps × seconds; the render has exactly 150 frames. Regenerate with `python analysis/before_after.py`.
+
 ## 🤔 Why
 
 Animations written for the web run on the wall clock: `requestAnimationFrame`, CSS transitions, timers. Recording that with a screen recorder gives a video whose length, frame rate and exact content depend on how busy the machine was. Here the page is a pure function instead, `seek(t)`, and the renderer asks for `t = 0, 1/30, 2/30, ...` and screenshots each answer. Nothing runs in real time.

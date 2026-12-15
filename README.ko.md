@@ -26,6 +26,12 @@
 
 <p align="center"><img src="assets/flow.gif" alt="프레임마다 seek(t), 스크린샷, ffmpeg로 전달" width="88%"></p>
 
+## 전후 비교
+
+<p align="center"><img src="assets/before-after.png" alt="전후 비교" width="100%"></p>
+
+같은 막대 그래프 페이지를 실시간 화면 녹화(왼쪽)와 `capture.mjs` 렌더(오른쪽)로 만들어, 같은 시각 네 곳의 프레임을 뽑았어요. 녹화는 프레임 수와 길이가 페이지의 fps × 초와 다르고, 렌더는 정확히 150프레임이에요. `python analysis/before_after.py`로 다시 만들어요.
+
 ## 🤔 왜 만들었나요
 
 웹 애니메이션은 보통 실제 시계로 돌아가요. `requestAnimationFrame`, CSS 트랜지션, 타이머가 그래요. 이걸 화면 녹화하면 영상의 길이·프레임 속도·내용이 컴퓨터가 얼마나 바빴는지에 따라 달라져요. 여기서는 페이지를 순수 함수 `seek(t)`로 만들고, 렌더러가 `t = 0, 1/30, 2/30, ...`를 차례로 넣어 한 장씩 스크린샷을 찍어요. 실시간으로 도는 건 아무것도 없어요.
