@@ -28,6 +28,10 @@
 </p>
 <p align="center"><sub>The three files in <a href="examples/"><code>examples/</code></a>, rendered by <code>capture.mjs</code> (GIFs are downscaled copies of the MP4s).</sub></p>
 
+## 🌱 New here?
+
+Web pages can move: text slides in, charts grow, logos appear. This project turns such a moving web page into a normal video file (MP4). A screen recorder films the page in real time, so the result depends on how busy your computer was. Here, instead, the page is asked "what do you look like at exactly 0.033 seconds?", then "at 0.067 seconds?", and so on. Each answer is saved as a picture and the pictures are stitched into a video, so nothing is rushed or skipped. It is a "skill" for Claude Code, the AI coding assistant: you ask for an animation, it writes the page and renders it. It suits anyone who wants short animated titles or charts without learning video software. **3 of 3** means all three example videos came out with exactly the right number of frames (for a 4-second 30-frames-per-second clip, exactly 120).
+
 > [!TIP]
 > **Just want to try it?** `node capture.mjs examples/logo-reveal.html out/logo.mp4`, or install the skill and tell Claude Code: *"make a 4 second animated title that says Launch Day and render it to MP4."*
 
@@ -98,6 +102,8 @@ Three examples (4 s, 5 s, 4 s), 1920x1080, 30 fps. Each was rendered twice with 
 <td><img src="assets/fig4.png" alt="Fig. 4 reproducibility"><br><sub><b>Fig. 4</b> Same page rendered twice: 3 of 3 identical with capture.mjs, 0 of 3 with a recording.</sub></td>
 </tr></table>
 
+**What good vs. bad looks like:** "frames out" should equal "frames wanted" exactly (frames per second times seconds); any other number means the video's timing is off. "Identical when rendered twice" should be all of them: it means you get the same video every time. For render speed, lower is better; 1.2 to 1.7 s of work per second of video is fine for short clips. The screen-recording columns are the comparison: their frame counts and lengths drift from what the page asked for, and they contain repeated frames.
+
 Reproduce: `npm run bench` (about 2 minutes). Tests: `npm test`.
 
 ## ⚙️ How it works
@@ -123,6 +129,30 @@ A page without the contract exits with code 1 and says so (`capture: the page mu
 - Frames are JPEG (quality 95) before H.264, so this is not lossless.
 - `<video>` and audio inside the page do not follow `seek(t)`. 4K (`--scale 2`) works but was not benchmarked.
 - Only the first 1-second renders are covered by tests; the full-length renders are covered by the benchmark script.
+
+## 📖 Words used here
+
+- **MP4 / H.264 / yuv420p / crf / AAC**: a common video file; H.264 is how its pictures are squeezed; yuv420p is a colour format nearly every player understands; crf is a quality dial (lower means better quality and a bigger file); AAC is the sound format.
+- **Frame / fps / dur**: a frame is one still picture of a video, fps is frames per second, and dur is the length in seconds. So 30 fps for 4 s means 120 frames.
+- **1080p30 / 1920x1080 / 4K**: video size in pixels (dots) and speed; 1080p30 is a sharp picture at 30 frames per second, and 4K is four times as many pixels.
+- **Frame-exact**: the number and timing of frames is exactly what was asked for.
+- **HTML / SVG / CSS / JavaScript**: the languages web pages are written in: structure, drawings, styling, and behaviour.
+- **`requestAnimationFrame` / wall clock / real time**: web animation that follows the real clock, so it can stutter when the computer is busy.
+- **`seek(t)` / `window.META`**: the two things a page must provide here: `META` states its size, speed and length, and `seek(t)` shows exactly what the page looks like at time t.
+- **Pure function**: something that always gives the same output for the same input, so rerunning gives the same video.
+- **Headless browser / Chromium / Playwright**: a browser run without a visible window, the open-source engine behind Chrome, and the tool used to control it.
+- **Screenshot / JPEG**: a picture of the page, saved in a common compressed format (quality 95 is high).
+- **Pipe**: sending data straight from one program into another without saving a file in between.
+- **ffmpeg / ffprobe / mux / PATH**: a free video program, its measuring tool, joining sound with video, and the list of places the computer looks for programs.
+- **Device scale factor (`--scale`)**: how many real pixels each page pixel gets; 2 makes the video twice as wide and tall.
+- **Node / npm**: the program that runs JavaScript outside a browser, and its add-on installer.
+- **CLI / skill**: a tool you use by typing commands; and a folder of instructions that Claude Code loads to learn how to do a job.
+- **Claude Code**: Anthropic's AI coding assistant.
+- **Screen recording / VP8 / `recordVideo`**: filming the screen in real time; VP8 is its video format; `recordVideo` is Playwright's recorder.
+- **md5 / framemd5**: a short fingerprint of data. Comparing fingerprints of every frame shows whether two videos are identical.
+- **Duplicated frames / dropped frames / stalled frames**: the same picture shown twice in a row, frames missing, and a picture that froze.
+- **Lossless**: no quality lost when saving. These videos are not lossless.
+- **Mock / pytest-style tests (`npm test`)**: automatic checks of the code.
 
 ## ⭐ If this helped
 
