@@ -12,7 +12,7 @@ h3{font:700 24px/1.2 Inter,'Pretendard Variable','Noto Sans KR';letter-spacing:-
 .legend{position:absolute;left:34px;bottom:22px;display:flex;gap:20px;font:500 13px 'JetBrains Mono','Pretendard Variable','Noto Sans KR';color:var(--text-secondary)}
 .legend s{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
 .g{background:var(--haiku)} .o{background:var(--sonnet)} .u{background:var(--opus)}
-</style></head><body>
+</style><style>body{word-break:keep-all}</style></head><body>
 <div class="card fig" id="f1"><div class="eyebrow">그림 1 · 렌더 시간</div><h3>영상 1초를 렌더하는 데 걸린 시간(초)</h3><div class="lead">1920x1080, 30 fps. 브라우저 시작과 인코딩을 포함해요.</div><div id="a1"></div></div>
 <div class="card fig" id="f2"><div class="eyebrow">그림 2 · 프레임 수</div><h3>나온 프레임 vs. 필요한 프레임</h3><div class="lead">필요한 수 = fps × 초. 화면 녹화는 실제 시계를 따라 25 fps로 고정돼요.</div><div id="a2"></div>
 <div class="legend"><span><s class="g"></s>capture.mjs</span><span><s class="o"></s>화면 녹화</span></div></div>
