@@ -152,7 +152,7 @@ A page without the contract exits with code 1 and says so (`capture: the page mu
 - **md5 / framemd5**: a short fingerprint of data. Comparing fingerprints of every frame shows whether two videos are identical.
 - **Duplicated frames / dropped frames / stalled frames**: the same picture shown twice in a row, frames missing, and a picture that froze.
 - **Lossless**: no quality lost when saving. These videos are not lossless.
-- **Mock / pytest-style tests (`npm test`)**: automatic checks of the code.
+- **Tests (`npm test`)**: automatic checks of the code.
 
 ## ⭐ If this helped
 
