@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/hero.png" alt="HTML 파일 하나로 정확한 MP4 하나. 3개 영상 모두 fps × 초 프레임 수 일치." width="100%"></p>
+<p align="center"><img src="assets/hero.ko.png" alt="HTML 파일 하나로 정확한 MP4 하나. 3개 영상 모두 fps × 초 프레임 수 일치." width="100%"></p>
 
 <h1 align="center">🎬 영상 3개 모두<br>fps × 초 와 똑같은 프레임 수로 나왔어요</h1>
 
@@ -28,7 +28,7 @@
 
 ## 전후 비교
 
-<p align="center"><img src="assets/before-after.png" alt="전후 비교" width="100%"></p>
+<p align="center"><img src="assets/before-after.ko.png" alt="전후 비교" width="100%"></p>
 
 같은 막대 그래프 페이지를 실시간 화면 녹화(왼쪽)와 `capture.mjs` 렌더(오른쪽)로 만들어, 같은 시각 네 곳의 프레임을 뽑았어요. 녹화는 프레임 수와 길이가 페이지의 fps × 초와 다르고, 렌더는 정확히 150프레임이에요. `python analysis/before_after.py`로 다시 만들어요.
 
@@ -84,11 +84,11 @@ node capture.mjs page.html out.mp4 --audio music.wav --end 3 --scale 2
 - **비용:** 부하가 걸리면 렌더는 실시간보다 느려요. 모든 코어가 바쁠 때 `kinetic-title`은 영상 1초에 2.99초가 걸렸고, 그래도 똑같은 120프레임이 나왔어요.
 
 <table><tr>
-<td width="50%"><img src="assets/fig1.png" alt="그림 1 렌더 시간"><br><sub><b>그림 1</b> 1080p30 영상 1초를 렌더하는 시간: 1.22~1.74초, 모든 코어가 바쁘면 2.99초.</sub></td>
-<td width="50%"><img src="assets/fig2.png" alt="그림 2 프레임 수"><br><sub><b>그림 2</b> 필요한 프레임 대비 결과: capture.mjs 120/150/120, 녹화 120/131/109.</sub></td>
+<td width="50%"><img src="assets/fig1.ko.png" alt="그림 1 렌더 시간"><br><sub><b>그림 1</b> 1080p30 영상 1초를 렌더하는 시간: 1.22~1.74초, 모든 코어가 바쁘면 2.99초.</sub></td>
+<td width="50%"><img src="assets/fig2.ko.png" alt="그림 2 프레임 수"><br><sub><b>그림 2</b> 필요한 프레임 대비 결과: capture.mjs 120/150/120, 녹화 120/131/109.</sub></td>
 </tr><tr>
-<td><img src="assets/fig3.png" alt="그림 3 중복 프레임"><br><sub><b>그림 3</b> 30 fps 타임라인의 완전 중복 프레임: 0/1/6 대 24/26/24.</sub></td>
-<td><img src="assets/fig4.png" alt="그림 4 재현성"><br><sub><b>그림 4</b> 같은 페이지를 두 번 렌더: capture.mjs는 3개 모두 동일, 녹화는 0개.</sub></td>
+<td><img src="assets/fig3.ko.png" alt="그림 3 중복 프레임"><br><sub><b>그림 3</b> 30 fps 타임라인의 완전 중복 프레임: 0/1/6 대 24/26/24.</sub></td>
+<td><img src="assets/fig4.ko.png" alt="그림 4 재현성"><br><sub><b>그림 4</b> 같은 페이지를 두 번 렌더: capture.mjs는 3개 모두 동일, 녹화는 0개.</sub></td>
 </tr></table>
 
 다시 재 보기: `npm run bench` (약 2분). 테스트: `npm test`.

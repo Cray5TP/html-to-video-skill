@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.ko.css">
+<script src="data.js"></script>
+<style>
+body{padding:30px;display:grid;grid-template-columns:800px 800px;gap:30px;width:1700px}
+.fig{width:800px;height:380px;padding:30px 34px;position:relative}
+h3{font:700 24px/1.2 Inter,'Pretendard Variable','Noto Sans KR';letter-spacing:-.02em;margin:10px 0 4px}
+.lead{font:400 15px/1.4 Inter,'Pretendard Variable','Noto Sans KR';color:var(--text-secondary);margin-bottom:22px}
+.r{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:14px;margin:0 0 13px}
+.r .n{font:500 14px 'JetBrains Mono','Pretendard Variable','Noto Sans KR';color:var(--text-secondary)}
+.b{display:flex;align-items:center;gap:10px;margin:3px 0;font:600 14px 'JetBrains Mono','Pretendard Variable','Noto Sans KR'}
+.b i{display:block;height:15px;border-radius:3px}
+.legend{position:absolute;left:34px;bottom:22px;display:flex;gap:20px;font:500 13px 'JetBrains Mono','Pretendard Variable','Noto Sans KR';color:var(--text-secondary)}
+.legend s{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
+.g{background:var(--haiku)} .o{background:var(--sonnet)} .u{background:var(--opus)}
+</style></head><body>
+<div class="card fig" id="f1"><div class="eyebrow">그림 1 · 렌더 시간</div><h3>영상 1초를 렌더하는 데 걸린 시간(초)</h3><div class="lead">1920x1080, 30 fps. 브라우저 시작과 인코딩을 포함해요.</div><div id="a1"></div></div>
+<div class="card fig" id="f2"><div class="eyebrow">그림 2 · 프레임 수</div><h3>나온 프레임 vs. 필요한 프레임</h3><div class="lead">필요한 수 = fps × 초. 화면 녹화는 실제 시계를 따라 25 fps로 고정돼요.</div><div id="a2"></div>
+<div class="legend"><span><s class="g"></s>capture.mjs</span><span><s class="o"></s>화면 녹화</span></div></div>
+<div class="card fig" id="f3"><div class="eyebrow">그림 3 · 중복 프레임</div><h3>30 fps 타임라인의 완전 중복 프레임</h3><div class="lead">녹화는 30 fps로 다시 샘플링했어요(ffmpeg fps=30). capture.mjs는 그럴 필요가 없어요.</div><div id="a3"></div>
+<div class="legend"><span><s class="g"></s>capture.mjs (실제 정지만)</span><span><s class="o"></s>화면 녹화</span></div></div>
+<div class="card fig" id="f4"><div class="eyebrow">그림 4 · 같은 페이지를 두 번 렌더</div><h3>두 영상이 프레임 단위로 똑같을까요?</h3><div class="lead">두 번 실행한 프레임 md5, 예제 3개 모두예요. 마지막 줄은 CPU 코어를 전부 쓰는 중에 렌더한 4초짜리 kinetic-title이에요.</div><div id="a4"></div></div>
+<script>
+const E = R.examples, names = Object.keys(E), L = R.under_full_cpu_load;
+const bar = (w, cls, txt) => `<div class="b"><i class="${cls}" style="width:${w}px"></i><span style="color:var(--text-primary)">${txt}</span></div>`;
+const row = (n, inner) => `<div class="r"><div class="n">${n}</div><div>${inner}</div></div>`;
+// fig1
+const max1 = 3.2, S = 380;
+document.getElementById('a1').innerHTML = names.map((n) => row(n, bar(E[n].render.wall_s_per_video_s / max1 * S, 'g', E[n].render.wall_s_per_video_s.toFixed(2) + ' s'))).join('')
+  + row('kinetic-title<br><span style="color:var(--text-tertiary)">코어 32개 전부 사용 중</span>', bar(L.render.wall_s_per_video_s / max1 * S, 'u', L.render.wall_s_per_video_s.toFixed(2) + ' s'));
+// fig2
+const max2 = 160, S2 = 360;
+document.getElementById('a2').innerHTML = names.map((n) => row(`${n}<br><span style="color:var(--text-tertiary)">필요 ${E[n].expected_frames} / 녹화 ${E[n].naive_recording.duration_s.toFixed(1)} s</span>`,
+  bar(E[n].render.frames / max2 * S2, 'g', E[n].render.frames) + bar(E[n].naive_recording.frames / max2 * S2, 'o', E[n].naive_recording.frames))).join('');
+// fig3
+const max3 = 30, S3 = 360;
+document.getElementById('a3').innerHTML = names.map((n) => row(n,
+  bar(Math.max(E[n].render.duplicate_frames_total, 0.15) / max3 * S3, 'g', E[n].render.duplicate_frames_total) + bar(E[n].naive_recording.duplicate_frames_when_resampled_to_30fps / max3 * S3, 'o', E[n].naive_recording.duplicate_frames_when_resampled_to_30fps))).join('');
+// fig4
+const dots = (ok, n) => '<span style="display:inline-flex;gap:10px;align-items:center">' + Array.from({ length: n }, (_, i) => `<span style="width:34px;height:34px;border-radius:8px;background:${i < ok ? 'var(--haiku)' : 'var(--sonnet)'};display:inline-flex;align-items:center;justify-content:center;font:700 18px 'JetBrains Mono','Pretendard Variable','Noto Sans KR';color:#0b0c0e">${i < ok ? '=' : '≠'}</span>`).join('') + '</span>';
+const same = (k) => names.filter((n) => E[n][k].identical_on_rerun).length;
+document.getElementById('a4').innerHTML = row('capture.mjs', dots(same('render'), 3) + `<span class="mono" style="margin-left:14px;font-size:15px">3개 중 ${same('render')}개 동일</span>`)
+  + row('화면 녹화', dots(same('naive_recording'), 3) + `<span class="mono" style="margin-left:14px;font-size:15px">3개 중 ${same('naive_recording')}개 동일</span>`)
+  + row('capture.mjs<br><span style="color:var(--text-tertiary)">전체 부하 중</span>', dots(L.render.identical_on_rerun ? 1 : 0, 1) + `<span class="mono" style="margin-left:14px;font-size:15px">${L.expected_frames}프레임 중 ${L.render.frames}프레임, ${L.render.identical_on_rerun ? '동일' : '다름'}</span>`);
+</script></body></html>

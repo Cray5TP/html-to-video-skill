@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.ko.css">
+<script src="data.js"></script>
+<style>
+.frame{width:1280px;height:640px;padding:64px 72px;display:grid;grid-template-columns:1.2fr 1fr;gap:52px;align-items:center}
+h1{font:800 60px/1.04 Inter,'Pretendard Variable','Noto Sans KR';letter-spacing:-.035em;margin:22px 0 20px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--haiku),var(--opus));-webkit-background-clip:text;color:transparent}
+p.sub{font:400 21px/1.45 Inter,'Pretendard Variable','Noto Sans KR';color:var(--text-secondary);max-width:580px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.stat{padding:34px 36px 28px;position:relative}
+.stat .big{font:700 92px/1 'JetBrains Mono','Pretendard Variable','Noto Sans KR';letter-spacing:-.04em;margin:14px 0 10px;color:var(--haiku)}
+.stat .lbl{font:500 18px/1.4 Inter,'Pretendard Variable','Noto Sans KR'}
+.bars{margin-top:22px;display:grid;gap:11px}
+.bar{height:12px;border-radius:4px}
+.row{display:flex;justify-content:space-between;font:500 13px 'JetBrains Mono','Pretendard Variable','Noto Sans KR';color:var(--text-secondary);margin-bottom:5px}
+.row b{color:var(--text-primary);font-weight:500}
+.note{font:400 14px/1.5 Inter,'Pretendard Variable','Noto Sans KR';color:var(--text-secondary);margin-top:16px}
+.badge{position:absolute;top:22px;right:22px;font:600 12px 'JetBrains Mono','Pretendard Variable','Noto Sans KR';color:#0b0c0e;background:var(--haiku);padding:5px 9px;border-radius:6px}
+</style></head><body><div class="frame">
+<div>
+  <div class="eyebrow">html-to-video-skill · skills/html-to-video</div>
+  <h1>HTML 파일 하나로,<br><em>프레임이 딱 맞는</em> MP4를.</h1>
+  <p class="sub">Claude가 애니메이션을 웹 페이지로 써요. Claude Code 스킬과 작은 CLI가 그걸 영상으로 바꿔요. 페이지는 <span class="mono" style="color:var(--text-primary)">seek(t)</span>를 정의하고, 모든 프레임은 바로 그 순간을 찍은 스크린샷이에요.</p>
+  <div class="chips">
+    <span class="chip"><span class="dot" style="background:var(--haiku)"></span>window.META <small>크기, fps</small></span>
+    <span class="chip"><span class="dot" style="background:var(--opus)"></span>window.seek(t) <small>t 그리기</small></span>
+    <span class="chip"><span class="dot" style="background:var(--sonnet)"></span>ffmpeg <small>인코딩</small></span>
+  </div>
+</div>
+<div class="card stat">
+  <span class="badge">MEASURED</span>
+  <div class="eyebrow">예제 3개 · 1920x1080 · 30 fps</div>
+  <div class="big">3 / 3</div>
+  <div class="lbl">클립이 fps × 초와 정확히 같은 프레임 수</div>
+  <div class="bars" id="bars"></div>
+  <div class="note" id="note"></div>
+</div>
+</div>
+<script>
+const ex = R.examples, bars = document.getElementById('bars');
+for (const [k, v] of Object.entries(ex))
+  bars.insertAdjacentHTML('beforeend', `<div><div class="row"><span>${k}</span><b>${v.expected_frames}프레임 중 ${v.render.frames}프레임</b></div><div class="bar" style="background:var(--haiku);width:100%"></div></div>`);
+const nv = Object.values(ex).map((v) => v.naive_recording.frames).join(', ');
+document.getElementById('note').innerHTML = `같은 페이지를 화면 녹화하면 ${nv}프레임, 25 fps 고정이에요. ${R.cpu.replace(/ \d+-Core.*/, '')}, ${R.date}.`;
+</script></body></html>
